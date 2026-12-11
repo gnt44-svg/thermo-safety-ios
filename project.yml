@@ -1,0 +1,26 @@
+name: ThermoSafety
+options:
+  deploymentTarget:
+    iOS: '16.0'
+targets:
+  ThermoSafety:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sovereign.thermosafety
+        PRODUCT_NAME: ThermoSafety
+        SWIFT_VERSION: '5.0'
+        MARKETING_VERSION: '1.0.3'
+        CURRENT_PROJECT_VERSION: '4'
+        TARGETED_DEVICE_FAMILY: '1'
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: THERMO SAFETY
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+    scheme:
+      gatherCoverageData: false
