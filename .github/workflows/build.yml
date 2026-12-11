@@ -1,0 +1,47 @@
+name: Build THERMO SAFETY iOS IPA
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Locate project
+        run: |
+          if [ -f project.yml ]; then
+            echo "APP_DIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+          elif [ -f THERMO_SAFETY_iOS_v1.0.2/project.yml ]; then
+            echo "APP_DIR=$GITHUB_WORKSPACE/THERMO_SAFETY_iOS_v1.0.2" >> "$GITHUB_ENV"
+          elif [ -f THERMO_SAFETY_iOS_v1.0.1/project.yml ]; then
+            echo "APP_DIR=$GITHUB_WORKSPACE/THERMO_SAFETY_iOS_v1.0.1" >> "$GITHUB_ENV"
+          elif [ -f THERMO_SAFETY_iOS_v1.0.0/project.yml ]; then
+            echo "APP_DIR=$GITHUB_WORKSPACE/THERMO_SAFETY_iOS_v1.0.0" >> "$GITHUB_ENV"
+          else
+            echo 'project.yml not found'; exit 1
+          fi
+      - name: Test calculation core
+        run: |
+          cd "$APP_DIR"
+          swiftc App/Calculations.swift Tests/main.swift -o /tmp/thermo-tests
+          /tmp/thermo-tests
+      - name: Generate Xcode project
+        run: |
+          cd "$APP_DIR"
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
+      - name: Build unsigned device app
+        run: |
+          cd "$APP_DIR"
+          xcodebuild -project ThermoSafety.xcodeproj -scheme ThermoSafety -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          mkdir -p "$RUNNER_TEMP/thermo-package/Payload"
+          cp -R build/Build/Products/Release-iphoneos/ThermoSafety.app "$RUNNER_TEMP/thermo-package/Payload/"
+          cd "$RUNNER_TEMP/thermo-package"
+          /usr/bin/zip -qry "$GITHUB_WORKSPACE/ThermoSafety-unsigned.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: THERMO-SAFETY-unsigned-IPA
+          path: ThermoSafety-unsigned.ipa
+          retention-days: 7
